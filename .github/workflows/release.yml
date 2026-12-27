@@ -1,0 +1,61 @@
+name: Release
+
+# Publishes LeanFake to nuget.org at the version that a git tag sets. MinVer turns the annotated tag
+# `v0.1.0` into package version 0.1.0, so a release is `git tag -a v0.1.0 -m ... && git push origin v0.1.0`.
+# Tag a commit that already passed CI on main. workflow_dispatch is a manual re-run. Select the tag
+# there, because the job skips a branch. --skip-duplicate makes a re-push a no-op.
+#
+# Auth is NuGet Trusted Publishing (OIDC), with no long-lived API key. NuGet/login exchanges the OIDC
+# token of this job for a 1-hour key that matches a Trusted Publishing policy on nuget.org (repository
+# owner pdevito3, repository LeanFake, workflow file release.yml). NUGET_USER is the nuget.org profile name.
+
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+jobs:
+  publish:
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # mint the OIDC token that NuGet exchanges for a short-lived key
+      contents: read  # checkout
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # MinVer needs the full history and the tags
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build LeanFake.slnx -c Release
+
+      - name: Test
+        run: dotnet test --solution LeanFake.slnx -c Release --no-build
+
+      - name: Pack
+        run: dotnet pack src/LeanFake --no-build -c Release -o "$RUNNER_TEMP/nupkgs"
+
+      # The package is useless without its generator.
+      - name: Check the package
+        run: |
+          package="$RUNNER_TEMP/nupkgs/LeanFake.${GITHUB_REF_NAME#v}.nupkg"
+          unzip -l "$package" | grep analyzers/dotnet/cs/LeanFake.Generator.dll
+          unzip -l "$package" | grep lib/net10.0/LeanFake.dll
+
+      # Last step before the push, so that the key cannot expire. `user` is the profile name, not the email.
+      - name: NuGet login (OIDC -> short-lived key)
+        uses: NuGet/login@v1
+        id: nuget-login
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      - name: Push to nuget.org
+        run: >
+          dotnet nuget push "${{ runner.temp }}/nupkgs/*.nupkg"
+          --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }}
+          --source https://api.nuget.org/v3/index.json
+          --skip-duplicate

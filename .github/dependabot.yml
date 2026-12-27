@@ -1,0 +1,10 @@
+version: 2
+updates:
+- package-ecosystem: nuget
+  directory: "/"
+  schedule:
+    interval: weekly
+  ignore:
+  # A generator that references a newer compiler does not load in the first .NET 10 SDK.
+  - dependency-name: "Microsoft.CodeAnalysis.CSharp"
+  - dependency-name: "Microsoft.CodeAnalysis.CSharp.Workspaces"

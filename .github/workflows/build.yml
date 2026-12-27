@@ -1,0 +1,32 @@
+name: build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0 # MinVer reads the version from the tags
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        global-json-file: global.json
+    - name: Build
+      run: dotnet build LeanFake.slnx --configuration Release
+    - name: Test
+      run: dotnet test --solution LeanFake.slnx --configuration Release --no-build
+    - name: Publish and run the Native AOT check
+      run: |
+        dotnet publish tests/LeanFake.AotSmoke --configuration Release --output "$RUNNER_TEMP/aot"
+        "$RUNNER_TEMP/aot/LeanFake.AotSmoke"
