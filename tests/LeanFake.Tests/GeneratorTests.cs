@@ -50,6 +50,18 @@ public class GeneratorTests
             + "of its rule types."));
 
     [Test]
+    public void A_built_recipe_keeps_the_Pure_mark_so_that_CA1806_works_in_other_projects()
+    {
+        var built = MetadataReference.CreateFromFile(Path.Combine(AppContext.BaseDirectory, "LeanFake.Tests.dll"));
+        var recipe = CSharpCompilation.Create("Consumer", references: [built]).GetTypeByMetadataName("LeanFake.Tests.FakeUserForCreation");
+
+        var copies = recipe.ShouldNotBeNull().GetMembers().OfType<IMethodSymbol>().Where(m => m.Name.StartsWith("With", StringComparison.Ordinal)).ToList();
+
+        copies.ShouldNotBeEmpty();
+        copies.ShouldAllBe(m => m.GetAttributes().Any(a => a.AttributeClass!.Name == "PureAttribute"));
+    }
+
+    [Test]
     public Task A_rule_makes_a_member_valid_that_the_generator_cannot_fill() => Verify("""
         public record Target(IShape Shape);
         [Fake<Target>] public sealed partial class FakeTarget { private static Circle Shape(Gen g) => new(); }
