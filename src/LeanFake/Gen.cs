@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Security.Cryptography;
 
@@ -70,6 +71,16 @@ public sealed class Gen
     // Without the priority, PickRandom(list) picks the params overload and returns the list itself.
     [OverloadResolutionPriority(1)]
     public T PickRandom<T>(IReadOnlyList<T> items) => items[Index(items.Count)];
+
+    /// <summary>Picks one item of the collection. It reads the complete collection once.</summary>
+    [OverloadResolutionPriority(1)]
+    public T PickRandom<T>(IEnumerable<T> items) => PickRandom(items as IReadOnlyList<T> ?? [.. items]);
+
+    /// <summary>Returns the string, because it is the only item.</summary>
+    // A string is also a sequence of characters. Without this overload, PickRandom("abc") returns a character.
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    [OverloadResolutionPriority(1)]
+    public string PickRandom(string item) => PickRandom<string>(item);
 
     /// <summary>Picks <paramref name="count"/> different items of the list, in a random order.</summary>
     public T[] PickRandom<T>(IReadOnlyList<T> items, int count)

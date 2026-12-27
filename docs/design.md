@@ -50,7 +50,7 @@ sealed partial class FakeUserForCreation
 
 - `new Gen(ulong seed, DateTimeOffset now)` is a deterministic source (SplitMix64). It never reads a clock or other randomness.
 - `Gen.Shared` works like `Random.Shared`: one instance that any thread can use and that a static field can hold. Its state is per thread, and each thread starts from OS entropy. Its `Now` is the UTC clock.
-- The vocabulary keeps the Bogus names, and contains only what the three repos use: `Name.{FirstName,LastName,FullName}`, `Internet.{Email,UserName,DomainWord}`, `Random.{Int,Long,Guid,Bool,AlphaNumeric}` with inclusive bounds as in Bogus, `PickRandom` (params, array, list), `Commerce.ProductName`, `Company.CompanyName`, `Finance.AccountName`, `Lorem.{Word,Sentence,Letter}`, `Hacker.{Noun,Adjective}`, `Address.City`, `Date.SoonOffset(days)`. `Random.Number` becomes `Random.Int`.
+- The vocabulary keeps the Bogus names, and contains only what the test suites that it was made for use: `Name.{FirstName,LastName,FullName}`, `Internet.{Email,UserName,DomainWord}`, `Random.{Int,Long,Guid,Bool,AlphaNumeric}` with inclusive bounds as in Bogus, `PickRandom` (params, or any collection), `Commerce.ProductName`, `Company.CompanyName`, `Finance.AccountName`, `Lorem.{Word,Sentence,Letter}`, `Hacker.{Noun,Adjective}`, `Address.City`, `Date.SoonOffset(days)`. `Random.Number` becomes `Random.Int`.
 - Emails and user names hold enough random digits that 100,000 values from one Gen have very few repeats. Emails use reserved domains (`example.com`, `example.org`, `example.net`).
 - The word lists are original to this repo, not copied from Bogus. ASCII only.
 
