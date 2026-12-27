@@ -93,6 +93,35 @@ public class GenTests
     }
 
     [Test]
+    public void PickRandom_picks_an_item_of_each_kind_of_collection()
+    {
+        var g = new Gen(3, Now);
+        string[] items = ["x", "y", "z"];
+        HashSet<string> set = [.. items];
+        ICollection<string> collection = set;
+        IReadOnlyCollection<string> readOnly = items;
+        IEnumerable<string> sequence = items;
+
+        // The type of the result is a part of the test. With the wrong overload, it is the type of the collection.
+        Distinct(() => g.PickRandom(set)).ShouldBe(items);
+        Distinct(() => g.PickRandom(collection)).ShouldBe(items);
+        Distinct(() => g.PickRandom(readOnly)).ShouldBe(items);
+        Distinct(() => g.PickRandom(sequence)).ShouldBe(items);
+        Distinct(() => g.PickRandom(items.Select(i => i))).ShouldBe(items);
+        Should.Throw<ArgumentException>(() => g.PickRandom(new HashSet<string>()));
+
+        static IEnumerable<object> Distinct(Func<object> pick) => Enumerable.Range(0, 100).Select(_ => pick()).Distinct().Order();
+    }
+
+    [Test]
+    public void PickRandom_does_not_pick_a_character_of_one_string()
+    {
+        object picked = Gen.Shared.PickRandom("abc");
+
+        picked.ShouldBe("abc");
+    }
+
+    [Test]
     public void PickRandom_with_a_count_picks_different_items_and_keeps_the_list()
     {
         var g = new Gen(3, Now);
