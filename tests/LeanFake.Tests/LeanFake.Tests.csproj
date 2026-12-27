@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <!-- CA1707 forbids underscores in names. The test names use underscores to separate words. -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+    <!-- CA1720 and CA1051 forbid type names as member names and public fields. The target types need both shapes. -->
+    <NoWarn>$(NoWarn);CA1720;CA1051</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.SourceGenerators.Testing" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
+    <PackageReference Include="TUnit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\LeanFake\LeanFake.csproj" />
+    <!-- The generator runs on this project, and GeneratorTests also calls it. -->
+    <ProjectReference Include="..\..\src\LeanFake.Generator\LeanFake.Generator.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsAotCompatible>true</IsAotCompatible>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- CS1591 asks for a doc comment on each public member. A name such as FirstName needs no comment. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- CA1720 forbids a type name as a member name. Random.Int and Random.Guid keep the Bogus names on purpose. -->
+    <NoWarn>$(NoWarn);CA1720</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>LeanFake</PackageId>
+    <!-- MinVer reads the version from the git tag, for example v0.1.0. -->
+    <MinVerTagPrefix>v</MinVerTagPrefix>
+    <Authors>Paul DeVito</Authors>
+    <Description>Test data for .NET with a source generator: immutable recipes, no reflection, Native AOT.</Description>
+    <PackageTags>testing;test-data;fake;faker;source-generator;aot</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/pdevito3/LeanFake</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/pdevito3/LeanFake</PackageProjectUrl>
+    <DebugType>embedded</DebugType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MinVer" PrivateAssets="all" />
+    <ProjectReference Include="..\LeanFake.Generator\LeanFake.Generator.csproj" ReferenceOutputAssembly="false" />
+    <None Include="..\LeanFake.Generator\bin\$(Configuration)\netstandard2.0\LeanFake.Generator.dll"
+          Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+
+</Project>

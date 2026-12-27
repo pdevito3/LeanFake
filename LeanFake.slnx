@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LeanFake/LeanFake.csproj" />
+    <Project Path="src/LeanFake.Generator/LeanFake.Generator.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LeanFake.AotSmoke/LeanFake.AotSmoke.csproj" />
+    <Project Path="tests/LeanFake.Tests/LeanFake.Tests.csproj" />
+  </Folder>
+  <Folder Name="/benchmarks/">
+    <Project Path="benchmarks/LeanFake.Benchmarks/LeanFake.Benchmarks.csproj" />
+  </Folder>
+</Solution>
